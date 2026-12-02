@@ -8,6 +8,10 @@ const canvas = $('#canvas');
 const quality = $('#quality-results');
 const form = $('#symptom-form');
 const result = $('#result');
+const voiceButton = $('#voice-btn');
+const voiceStatus = $('#voice-status');
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
 
 function requireConsent() {
   if (consent.checked) return true;
@@ -95,6 +99,43 @@ function showError(title, message) {
   result.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
+function applyVoiceContext(transcript) {
+  const normalized = transcript.toLowerCase();
+  $('#clinical-notes').value = [$('#clinical-notes').value, transcript].filter(Boolean).join(' ').slice(0, 1000);
+  const mappings = {
+    itching: ['itch', 'itching', 'itchy'],
+    pain: ['pain', 'painful', 'tender'],
+    bleeding: ['bleed', 'bleeding'],
+    worsening: ['worse', 'worsening', 'growing', 'changing'],
+    redFlag: ['fever', 'swelling', 'breathing difficulty', 'eye involvement']
+  };
+  Object.entries(mappings).forEach(([name, words]) => {
+    if (words.some((word) => normalized.includes(word))) form.elements[name].checked = true;
+  });
+}
+
+function startVoiceIntake() {
+  if (!SpeechRecognition) {
+    voiceStatus.textContent = 'Voice recognition is unavailable in this browser. Type the context instead.';
+    return;
+  }
+  recognition ||= new SpeechRecognition();
+  recognition.lang = 'en-IN'; recognition.interimResults = false; recognition.continuous = false;
+  recognition.onstart = () => {
+    voiceButton.textContent = 'Listening…'; voiceStatus.textContent = 'Speak now. No audio is stored by this page.';
+    voiceButton.closest('.voice-intake').classList.add('listening');
+  };
+  recognition.onresult = (event) => {
+    applyVoiceContext(event.results[0][0].transcript);
+    voiceStatus.textContent = 'Transcript added. Review and edit it before analysis.';
+  };
+  recognition.onerror = (event) => { voiceStatus.textContent = `Voice intake stopped: ${event.error}. Type the context instead.`; };
+  recognition.onend = () => {
+    voiceButton.textContent = 'Start voice intake'; voiceButton.closest('.voice-intake').classList.remove('listening');
+  };
+  recognition.start();
+}
+
 async function submit(event) {
   event.preventDefault();
   if (!state.metadata) return showError('No image selected', 'Capture or upload a photograph before continuing.');
@@ -146,5 +187,6 @@ $('#camera-btn').addEventListener('click', openCamera);
 $('#capture-btn').addEventListener('click', capture);
 $('#file-input').addEventListener('change', handleFile);
 $('#replace-btn').addEventListener('click', clearImage);
+voiceButton.addEventListener('click', startVoiceIntake);
 form.addEventListener('submit', submit);
 window.addEventListener('beforeunload', stopCamera);

@@ -1,0 +1,20 @@
+.voice-intake {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 18px;
+  align-items: center;
+  padding: 18px;
+  margin-bottom: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #edf7f2;
+}
+.voice-intake p { margin: 5px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.voice-intake span { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
+.voice-intake.listening { border-color: var(--green); box-shadow: 0 0 0 3px rgba(23,107,85,.1); }
+.clinical-notes { grid-column: 1 / -1; }
+.clinical-notes textarea {
+  width: 100%; resize: vertical; border: 1px solid var(--line); border-radius: 8px;
+  padding: 12px; background: #fff; font: inherit; line-height: 1.45;
+}
+@media (max-width: 600px) { .voice-intake { grid-template-columns: 1fr; } }

@@ -6,6 +6,7 @@
   <meta name="description" content="Research-use dermatology screening workflow with explicit safety gates.">
   <title>DermaScope Clinical</title>
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/v2.css">
 </head>
 <body>
   <header class="topbar">
@@ -64,14 +65,21 @@
       </div>
 
       <form id="symptom-form" class="symptom-form hidden">
-        <div class="section-heading compact"><div><p class="eyebrow">Optional clinical context</p><h2>Tell us what changed</h2></div><p>Context supports triage only. It never changes the pixel mask.</p></div>
+        <div class="section-heading compact"><div><p class="eyebrow">Version 2 · Multimodal intake</p><h2>Tell us what changed</h2></div><p>Voice and typed context are editable before submission. They support clinician review and do not replace examination.</p></div>
+        <div class="voice-intake">
+          <div><strong>Voice-assisted clinical intake</strong><p>Describe duration, itching, pain, bleeding, or visible change. Review the transcript before analysis.</p></div>
+          <button class="button secondary" id="voice-btn" type="button">Start voice intake</button>
+          <span id="voice-status" aria-live="polite">Microphone inactive</span>
+        </div>
         <div class="form-grid">
           <label>Duration<select name="duration"><option value="">Prefer not to say</option><option>Less than 1 week</option><option>1–4 weeks</option><option>1–6 months</option><option>More than 6 months</option></select></label>
           <label>Onset<select name="onset"><option value="">Prefer not to say</option><option>Sudden</option><option>Gradual</option></select></label>
           <label class="check"><input type="checkbox" name="itching"> Itching</label>
           <label class="check"><input type="checkbox" name="pain"> Pain or tenderness</label>
+          <label class="check"><input type="checkbox" name="bleeding"> Bleeding</label>
           <label class="check"><input type="checkbox" name="worsening"> Appearance is worsening</label>
           <label class="check redflag"><input type="checkbox" name="redFlag"> Fever, facial swelling, eye involvement, or breathing difficulty</label>
+          <label class="clinical-notes">Reviewed voice transcript / clinical notes<textarea id="clinical-notes" name="notes" rows="4" maxlength="1000" placeholder="Optional clinician-reviewed context"></textarea></label>
         </div>
         <button class="button primary" type="submit">Run safety-gated analysis</button>
       </form>
