@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Research-use dermatology screening workflow with explicit safety gates.">
+  <title>DermaScope Clinical</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="DermaScope home"><span class="brand-mark">D</span><span>DermaScope <b>Clinical</b></span></a>
+    <nav aria-label="Primary"><a href="#workflow">Workflow</a><a href="#safety">Safety</a><a href="#about">About</a></nav>
+    <span class="research-pill">Research prototype</span>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">AI-assisted visual screening</p>
+        <h1>Clearer evidence for the next clinical conversation.</h1>
+        <p class="lede">Capture a standardized facial image, check its quality, and prepare it for calibrated analysis—with uncertainty and patient safety built into every step.</p>
+        <div class="hero-actions"><a class="button primary" href="#workflow">Start an assessment</a><a class="button ghost" href="#safety">Review safety limits</a></div>
+        <p class="disclaimer">Not a diagnosis. Not for emergencies. Seek qualified medical care for concerning symptoms.</p>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="scan-card"><div class="face-guide"><span></span></div><div class="scan-line"></div><div class="quality-chip">Quality gate ready</div></div>
+        <div class="metric-card"><span>Safety sequence</span><strong>Quality → OOD → Confidence</strong><small>Prediction only when every gate passes</small></div>
+      </div>
+    </section>
+
+    <section id="workflow" class="workspace section">
+      <div class="section-heading"><div><p class="eyebrow">Assessment workspace</p><h2>Choose an input method</h2></div><p>Images stay in your browser during preview. The prototype does not retain photographs.</p></div>
+      <div class="stepper" aria-label="Assessment progress"><span class="active">1 <b>Consent & input</b></span><span>2 <b>Quality</b></span><span>3 <b>Context</b></span><span>4 <b>Result</b></span></div>
+
+      <div class="consent-card" id="consent-card">
+        <label><input id="consent" type="checkbox"> <span>I understand this is a research prototype, not a medical diagnosis, and I consent to local image processing for this session.</span></label>
+      </div>
+
+      <div class="input-grid">
+        <article class="input-card">
+          <div class="icon">◎</div><h3>Take photo with webcam</h3><p>Use a centered, front-facing image under even lighting.</p>
+          <button class="button primary wide" id="camera-btn" type="button">Open camera</button>
+        </article>
+        <article class="input-card">
+          <div class="icon">↥</div><h3>Upload a photograph</h3><p>JPEG, PNG, or WebP. Maximum file size 10 MB.</p>
+          <label class="button secondary wide file-button">Choose image<input id="file-input" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        </article>
+      </div>
+
+      <div class="capture-panel hidden" id="capture-panel">
+        <div class="preview-shell">
+          <video id="video" playsinline autoplay muted class="hidden"></video>
+          <canvas id="canvas" class="hidden"></canvas>
+          <img id="preview" alt="Selected facial photograph preview" class="hidden">
+          <div class="oval-guide" aria-hidden="true"></div>
+          <p id="preview-placeholder">Your image preview will appear here.</p>
+        </div>
+        <div class="capture-controls">
+          <button id="capture-btn" class="button primary hidden" type="button">Capture photo</button>
+          <button id="replace-btn" class="button ghost" type="button">Clear image</button>
+        </div>
+        <div id="quality-results" class="quality-results" aria-live="polite"></div>
+      </div>
+
+      <form id="symptom-form" class="symptom-form hidden">
+        <div class="section-heading compact"><div><p class="eyebrow">Optional clinical context</p><h2>Tell us what changed</h2></div><p>Context supports triage only. It never changes the pixel mask.</p></div>
+        <div class="form-grid">
+          <label>Duration<select name="duration"><option value="">Prefer not to say</option><option>Less than 1 week</option><option>1–4 weeks</option><option>1–6 months</option><option>More than 6 months</option></select></label>
+          <label>Onset<select name="onset"><option value="">Prefer not to say</option><option>Sudden</option><option>Gradual</option></select></label>
+          <label class="check"><input type="checkbox" name="itching"> Itching</label>
+          <label class="check"><input type="checkbox" name="pain"> Pain or tenderness</label>
+          <label class="check"><input type="checkbox" name="worsening"> Appearance is worsening</label>
+          <label class="check redflag"><input type="checkbox" name="redFlag"> Fever, facial swelling, eye involvement, or breathing difficulty</label>
+        </div>
+        <button class="button primary" type="submit">Run safety-gated analysis</button>
+      </form>
+
+      <section id="result" class="result-card hidden" aria-live="polite"></section>
+    </section>
+
+    <section id="safety" class="section safety">
+      <div class="section-heading"><div><p class="eyebrow">Built for appropriate abstention</p><h2>Safety is part of the model contract</h2></div></div>
+      <div class="safety-grid">
+        <article><span>01</span><h3>Quality first</h3><p>Blur, exposure, pose, obstruction, and face size are checked before analysis.</p></article>
+        <article><span>02</span><h3>Unknown is valid</h3><p>Unsupported images and uncertain appearances are rejected instead of forced into a disease class.</p></article>
+        <article><span>03</span><h3>Evidence, not certainty</h3><p>Segmentation overlays, calibrated confidence, and model versions make outputs reviewable.</p></article>
+        <article><span>04</span><h3>No model, no result</h3><p>Clinical analysis is disabled when validated weights are unavailable. There is no heuristic fallback.</p></article>
+      </div>
+    </section>
+
+    <section id="about" class="section architecture">
+      <p class="eyebrow">System architecture</p><h2>One workflow, explicit decision gates</h2>
+      <div class="pipeline"><span>Consent</span><i></i><span>Input mode</span><i></i><span>Quality</span><i></i><span>Localization</span><i></i><span>OOD</span><i></i><span>Consistency</span><i></i><span>Confidence</span><i></i><strong>Predict or abstain</strong></div>
+    </section>
+  </main>
+  <footer><span>DermaScope Clinical · CDS301 academic project</span><span>Research use only · No emergency care</span></footer>
+  <script src="/app.js" defer></script>
+</body>
+</html>

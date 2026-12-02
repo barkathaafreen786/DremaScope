@@ -1,0 +1,27 @@
+seed: 301
+data:
+  manifest: data/manifest.csv
+  image_size: 384
+  patient_column: patient_id
+  image_column: image_path
+  mask_column: mask_path
+  severity_column: severity
+  family_column: family
+  leaf_column: leaf
+model:
+  encoder: efficientnet_b0
+  num_mask_classes: 2
+  num_severity_classes: 4
+  num_families: 3
+  num_leaf_classes: 3
+training:
+  epochs: 40
+  batch_size: 12
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  lambda_seg: 1.0
+  lambda_severity: 0.5
+  lambda_family: 0.5
+  lambda_leaf: 0.5
+  lambda_consistency: 0.2
+  early_stopping_patience: 8
