@@ -72,6 +72,11 @@ vercel --prod
 
 For a production-grade clinical workflow, the frontend deployment and GPU inference service must be separately secured and validated. See `docs/ARCHITECTURE.md`.
 
+The deployable Hugging Face Docker Space is in `huggingface-space/`. Upload the
+real Colab checkpoint there as `best_model.pt`; without it, readiness fails closed
+with HTTP 503. See `huggingface-space/README.md` for the endpoint and Vercel
+environment configuration.
+
 The exact private inference-service contract and required environment variables are documented in `docs/MODEL_API.md`.
 
 ## Submission map
