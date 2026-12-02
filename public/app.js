@@ -12,6 +12,56 @@ const voiceButton = $('#voice-btn');
 const voiceStatus = $('#voice-status');
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition = null;
+const authGate = $('#auth-gate');
+const authMessage = $('#auth-message');
+const userChip = $('#user-chip');
+const signoutButton = $('#signout-btn');
+
+function establishSession(profile) {
+  sessionStorage.setItem('dermascope-demo-session', JSON.stringify(profile));
+  authGate.classList.add('authenticated');
+  userChip.textContent = profile.name || profile.email;
+  userChip.classList.remove('hidden'); signoutButton.classList.remove('hidden');
+  authMessage.textContent = '';
+}
+
+function showAuthMode(mode) {
+  const signingIn = mode === 'signin';
+  $('#signin-form').classList.toggle('hidden', !signingIn);
+  $('#signup-form').classList.toggle('hidden', signingIn);
+  $('#signin-tab').classList.toggle('active', signingIn);
+  $('#signup-tab').classList.toggle('active', !signingIn);
+  authMessage.textContent = '';
+}
+
+function signIn(event) {
+  event.preventDefault();
+  const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+  if (values.email !== 'clinician@dermascope.demo' || values.password !== 'DermaDemo2026!') {
+    authMessage.className = 'auth-message error'; authMessage.textContent = 'Use the displayed demo credentials, or create a session account.'; return;
+  }
+  establishSession({ name: 'Demo clinician', email: values.email, role: 'clinician-demo' });
+}
+
+function signUp(event) {
+  event.preventDefault();
+  const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+  if (String(values.password).length < 8) {
+    authMessage.className = 'auth-message error'; authMessage.textContent = 'Use at least eight characters.'; return;
+  }
+  establishSession({ name: String(values.name).trim(), email: String(values.email).trim(), role: 'clinician-demo' });
+  event.currentTarget.reset();
+}
+
+function signOut() {
+  sessionStorage.removeItem('dermascope-demo-session'); clearImage();
+  authGate.classList.remove('authenticated'); userChip.classList.add('hidden'); signoutButton.classList.add('hidden');
+}
+
+try {
+  const savedProfile = JSON.parse(sessionStorage.getItem('dermascope-demo-session'));
+  if (savedProfile?.email) establishSession(savedProfile);
+} catch { sessionStorage.removeItem('dermascope-demo-session'); }
 
 function requireConsent() {
   if (consent.checked) return true;
@@ -188,5 +238,10 @@ $('#capture-btn').addEventListener('click', capture);
 $('#file-input').addEventListener('change', handleFile);
 $('#replace-btn').addEventListener('click', clearImage);
 voiceButton.addEventListener('click', startVoiceIntake);
+$('#signin-tab').addEventListener('click', () => showAuthMode('signin'));
+$('#signup-tab').addEventListener('click', () => showAuthMode('signup'));
+$('#signin-form').addEventListener('submit', signIn);
+$('#signup-form').addEventListener('submit', signUp);
+signoutButton.addEventListener('click', signOut);
 form.addEventListener('submit', submit);
 window.addEventListener('beforeunload', stopCamera);

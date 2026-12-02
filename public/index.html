@@ -9,10 +9,38 @@
   <link rel="stylesheet" href="/v2.css">
 </head>
 <body>
+  <section class="auth-gate" id="auth-gate" aria-labelledby="auth-title">
+    <div class="auth-card">
+      <a class="brand auth-brand" href="#" aria-label="DermaScope"><span class="brand-mark">D</span><span>DermaScope <b>Clinical</b></span></a>
+      <p class="eyebrow">Clinician research workspace</p>
+      <h1 id="auth-title">Sign in to continue</h1>
+      <p class="auth-copy">Academic demonstration only. This session-only login does not provide production identity security or patient-record storage.</p>
+      <div class="auth-tabs" role="tablist">
+        <button class="active" id="signin-tab" type="button">Sign in</button>
+        <button id="signup-tab" type="button">Create demo account</button>
+      </div>
+      <form id="signin-form" class="auth-form">
+        <label>Email<input name="email" type="email" autocomplete="username" value="clinician@dermascope.demo" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" value="DermaDemo2026!" required></label>
+        <button class="button primary wide" type="submit">Sign in</button>
+        <p class="demo-credentials">Demo: clinician@dermascope.demo · DermaDemo2026!</p>
+      </form>
+      <form id="signup-form" class="auth-form hidden">
+        <label>Display name<input name="name" autocomplete="name" required></label>
+        <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        <label>Password<input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+        <button class="button primary wide" type="submit">Create session account</button>
+        <p class="demo-credentials">The password is validated but never stored. The profile ends when this browser session closes.</p>
+      </form>
+      <p id="auth-message" class="auth-message" aria-live="polite"></p>
+    </div>
+  </section>
   <header class="topbar">
     <a class="brand" href="#top" aria-label="DermaScope home"><span class="brand-mark">D</span><span>DermaScope <b>Clinical</b></span></a>
     <nav aria-label="Primary"><a href="#workflow">Workflow</a><a href="#safety">Safety</a><a href="#about">About</a></nav>
     <span class="research-pill">Research prototype</span>
+    <span class="user-chip hidden" id="user-chip"></span>
+    <button class="signout hidden" id="signout-btn" type="button">Sign out</button>
   </header>
 
   <main id="top">
