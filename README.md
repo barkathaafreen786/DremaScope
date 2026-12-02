@@ -21,11 +21,10 @@ Clinical analysis is intentionally disabled unless genuine validated weights and
 
 ## Run locally
 
-Prerequisites: Node.js 20+ and Vercel CLI.
+Prerequisite: Node.js 20+.
 
 ```bash
-npm install -g vercel
-vercel dev
+npm run dev
 ```
 
 Open the displayed local URL. Run tests separately:
@@ -72,6 +71,8 @@ vercel --prod
 ```
 
 For a production-grade clinical workflow, the frontend deployment and GPU inference service must be separately secured and validated. See `docs/ARCHITECTURE.md`.
+
+The exact private inference-service contract and required environment variables are documented in `docs/MODEL_API.md`.
 
 ## Submission map
 
