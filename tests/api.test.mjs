@@ -13,8 +13,8 @@ function request({ consent='true', mode='focal-lesion', type='image/jpeg', width
   return req;
 }
 
-test('status exposes disabled analysis when weights are absent', () => {
-  const res = response(); status({},res); assert.equal(res.code,200); assert.equal(res.payload.analysisEnabled,false);
+test('status exposes the connected Hugging Face model', () => {
+  const res = response(); status({},res); assert.equal(res.code,200); assert.equal(res.payload.analysisEnabled,true); assert.equal(res.payload.model.provider,'hugging-face-gradio');
 });
 
 test('analyze requires consent', async () => {
@@ -25,6 +25,15 @@ test('analyze validates focal-lesion mode', async () => {
   const res=response(); await analyze(request({mode:'facial'}),res); assert.equal(res.code,422); assert.equal(res.payload.gate,'input mode');
 });
 
-test('analyze receives image and abstains when model is absent', async () => {
-  const res=response(); await analyze(request(),res); assert.equal(res.code,503); assert.equal(res.payload.decision,'abstain');
+test('analyze adapts the Hugging Face Gradio response', async () => {
+  const originalFetch = global.fetch; let call = 0;
+  global.fetch = async () => {
+    call += 1;
+    if (call === 1) return new Response(JSON.stringify(['/tmp/lesion.jpg']), { status: 200, headers: { 'content-type': 'application/json' } });
+    if (call === 2) return new Response(JSON.stringify({ event_id: 'evt-1' }), { status: 200, headers: { 'content-type': 'application/json' } });
+    return new Response('event: complete\ndata: [{"label":"Melanoma-like","confidences":[{"label":"Melanoma-like","confidence":0.81}]},"Research screening result"]\n\n', { status: 200, headers: { 'content-type': 'text/event-stream' } });
+  };
+  try {
+    const res=response(); await analyze(request(),res); assert.equal(res.code,200); assert.equal(res.payload.decision,'predict'); assert.equal(res.payload.screening[0].label,'Melanoma-like');
+  } finally { global.fetch = originalFetch; }
 });
