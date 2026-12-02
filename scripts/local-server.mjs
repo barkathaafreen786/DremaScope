@@ -16,22 +16,11 @@ function adapter(response) {
   };
 }
 
-async function body(request) {
-  const chunks = []; let size = 0;
-  for await (const chunk of request) {
-    size += chunk.length;
-    if (size > 1024 * 1024) throw new Error('Request body too large');
-    chunks.push(chunk);
-  }
-  return chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : null;
-}
-
 createServer(async (request, response) => {
   try {
     const url = new URL(request.url, `http://${request.headers.host}`);
     if (url.pathname === '/api/status') return status(request, adapter(response));
     if (url.pathname === '/api/analyze') {
-      request.body = await body(request);
       return analyze(request, adapter(response));
     }
     const relative = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);

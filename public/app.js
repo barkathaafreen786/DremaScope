@@ -101,18 +101,45 @@ async function submit(event) {
   const symptoms = Object.fromEntries(new FormData(form).entries());
   result.className = 'result-card'; result.innerHTML = '<h3>Checking model readiness…</h3><p>Applying the required safety gates.</p>';
   try {
-    const response = await fetch('/api/analyze', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ consent: consent.checked, mode: 'facial', image: state.metadata, symptoms }) });
+    const upload = await prepareUpload(state.image.blob);
+    const response = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: {
+        'content-type': upload.type,
+        'x-dermascope-consent': String(consent.checked),
+        'x-dermascope-mode': 'focal-lesion',
+        'x-image-width': String(upload.width),
+        'x-image-height': String(upload.height),
+        'x-clinical-context': encodeURIComponent(JSON.stringify(symptoms))
+      },
+      body: upload.blob
+    });
     const data = await response.json();
     if (!response.ok) {
       result.className = 'result-card error';
       result.innerHTML = `<h3>${data.title || 'Analysis unavailable'}</h3><p>${data.message}</p><div class="result-meta"><span>Decision: ${data.decision || 'blocked'}</span><span>Safety gate: ${data.gate || 'model readiness'}</span><span>Request: ${data.requestId || 'not recorded'}</span></div>`;
     } else {
-      result.innerHTML = `<h3>Analysis complete</h3><p>${data.message}</p>`;
+      const ranked = Array.isArray(data.screening) ? data.screening.slice(0, 3).map(item => `<span>${item.label}: ${(item.probability * 100).toFixed(1)}%</span>`).join('') : '';
+      result.innerHTML = `<h3>${data.decision === 'abstain' ? 'Analysis abstained' : 'Research screening complete'}</h3><p>${data.message || 'The configured model returned a screening result.'}</p><div class="result-meta">${ranked}<span>Model: ${data.model?.version || 'unknown'}</span><span>Decision: ${data.decision || 'predict'}</span></div>`;
     }
   } catch {
     showError('Service unavailable', 'The analysis service could not be reached. No clinical result was produced.');
   }
   result.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+async function prepareUpload(blob) {
+  const bitmap = await createImageBitmap(blob);
+  const longest = Math.max(bitmap.width, bitmap.height);
+  const scale = Math.min(1, 1600 / longest);
+  const width = Math.max(1, Math.round(bitmap.width * scale));
+  const height = Math.max(1, Math.round(bitmap.height * scale));
+  const output = document.createElement('canvas'); output.width = width; output.height = height;
+  output.getContext('2d').drawImage(bitmap, 0, 0, width, height); bitmap.close();
+  const compressed = await new Promise((resolve) => output.toBlob(resolve, 'image/jpeg', .86));
+  if (!compressed) throw new Error('Image compression failed');
+  if (compressed.size > 4 * 1024 * 1024) throw new Error('Compressed image still exceeds the upload limit');
+  return { blob: compressed, type: 'image/jpeg', width, height };
 }
 
 $('#camera-btn').addEventListener('click', openCamera);

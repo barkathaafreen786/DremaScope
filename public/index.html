@@ -17,9 +17,9 @@
   <main id="top">
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">AI-assisted visual screening</p>
+        <p class="eyebrow">AI-assisted lesion screening</p>
         <h1>Clearer evidence for the next clinical conversation.</h1>
-        <p class="lede">Capture a standardized facial image, check its quality, and prepare it for calibrated analysis—with uncertainty and patient safety built into every step.</p>
+        <p class="lede">Upload a close-up skin-lesion photograph, check its quality, and submit it to a calibrated research model—with uncertainty and patient safety built into every step.</p>
         <div class="hero-actions"><a class="button primary" href="#workflow">Start an assessment</a><a class="button ghost" href="#safety">Review safety limits</a></div>
         <p class="disclaimer">Not a diagnosis. Not for emergencies. Seek qualified medical care for concerning symptoms.</p>
       </div>
@@ -30,7 +30,7 @@
     </section>
 
     <section id="workflow" class="workspace section">
-      <div class="section-heading"><div><p class="eyebrow">Assessment workspace</p><h2>Choose an input method</h2></div><p>Images stay in your browser during preview. The prototype does not retain photographs.</p></div>
+      <div class="section-heading"><div><p class="eyebrow">Assessment workspace</p><h2>Choose an input method</h2></div><p>Images are previewed locally and sent to the configured model service only when you explicitly run analysis.</p></div>
       <div class="stepper" aria-label="Assessment progress"><span class="active">1 <b>Consent & input</b></span><span>2 <b>Quality</b></span><span>3 <b>Context</b></span><span>4 <b>Result</b></span></div>
 
       <div class="consent-card" id="consent-card">
@@ -39,11 +39,11 @@
 
       <div class="input-grid">
         <article class="input-card">
-          <div class="icon">◎</div><h3>Take photo with webcam</h3><p>Use a centered, front-facing image under even lighting.</p>
+          <div class="icon">◎</div><h3>Take a close-up photograph</h3><p>Center one skin lesion under even lighting without digital filters.</p>
           <button class="button primary wide" id="camera-btn" type="button">Open camera</button>
         </article>
         <article class="input-card">
-          <div class="icon">↥</div><h3>Upload a photograph</h3><p>JPEG, PNG, or WebP. Maximum file size 10 MB.</p>
+          <div class="icon">↥</div><h3>Upload a lesion photograph</h3><p>JPEG, PNG, or WebP. The browser securely resizes large images before analysis.</p>
           <label class="button secondary wide file-button">Choose image<input id="file-input" type="file" accept="image/jpeg,image/png,image/webp"></label>
         </article>
       </div>

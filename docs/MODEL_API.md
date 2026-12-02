@@ -32,19 +32,15 @@ Return HTTP 503 until every required checkpoint has loaded successfully.
 
 ### `POST /v1/analyze`
 
-Use `multipart/form-data` with:
-
-- `image`: JPEG, PNG, or WebP, maximum 10 MB.
-- `mode`: `facial` or the separately implemented `focal-lesion` mode.
-- `context`: JSON string containing optional structured symptoms.
-- `consentId`: short-lived audit identifier; do not send a patient name.
+The gateway sends the normalized JPEG as the raw request body (`Content-Type: image/jpeg`). It resizes the browser upload to a maximum dimension of 1,600 pixels and enforces a 4 MB payload limit because Vercel Functions cap request bodies at 4.5 MB.
 
 Required request headers:
 
 ```text
 Authorization: Bearer <DERMASCOPE_MODEL_API_KEY>
 X-Request-ID: <uuid>
-X-Expected-Model-Version: facial-acne-1.0.0
+X-Expected-Model-Version: pad-ufes20-efficientnet-b0-1.0
+X-Clinical-Context: <URL-encoded JSON symptoms>
 ```
 
 Successful response:
